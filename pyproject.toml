@@ -1,0 +1,22 @@
+[project]
+name = "llmzip"
+version = "0.1.0"
+description = "Lossless text compression with a local Qwen model and arithmetic coding — Shannon's prediction game, played by an LLM."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "torch>=2.2",
+    "transformers>=5.27",
+]
+
+[project.scripts]
+llmzip = "llmzip.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
