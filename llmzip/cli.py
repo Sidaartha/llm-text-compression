@@ -64,11 +64,12 @@ def run_visualize(args: argparse.Namespace, model: LanguageModel) -> None:
     text = read_text(args.input)
     data, steps = compress(text, model, compressing)
     status("\n")
-    restored = decompress(data, model, decompressing)  # prove it, don't assume it
+    decoded = decompress(data, model, decompressing)  # from the bytes alone
     status("\n")
 
-    args.output.write_text(build_report(text, data, steps, model, restored == text), encoding="utf-8")
-    status(f"Report written to {args.output}\n")
+    args.output.write_text(build_report(text, data, steps, decoded, model), encoding="utf-8")
+    verdict = "lossless" if decoded == text else "NOT lossless: the decoded text differs"
+    status(f"Report written to {args.output} ({verdict})\n")
     if not args.no_open:
         webbrowser.open(args.output.resolve().as_uri())
 

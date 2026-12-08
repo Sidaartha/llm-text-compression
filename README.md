@@ -7,7 +7,7 @@ coder stores only how wrong the guesses were. The opening of *Alice in
 Wonderland* goes from 1,329 bytes to 115, about six times smaller than gzip
 manages, and decompresses back to the exact same bytes.
 
-![The report: input tokens shaded by surprise, next to the compressed bits](docs/report.png)
+![The report, paused halfway through decoding: original text, compressed bits, decoded text](docs/report.png)
 
 ## The idea
 
@@ -59,14 +59,19 @@ Any UTF-8 text file works, and `--model` takes any causal LM on Hugging Face.
 
 ## What the report shows
 
-- **Input**: the text, one span per token, shaded by how many bits of surprise
-  it carried. Hover a token to see the model's top guesses at that point.
-- **Output**: every bit of the compressed file. Hovering a token lights up the
-  bits the encoder wrote because of it. Predictable tokens write none.
-- **Shannon's reduced text**: a view that prints a dash wherever the model's
-  first guess was right, the way Shannon's paper did.
-- **Replay**: scrub through decompression and watch the text come back as the
-  bits are consumed.
+The page is the pipeline, left to right:
+
+1. **Original text**, one span per token, shaded by how much it surprised the
+   model. Hover a token to see what the model expected there instead.
+2. **Compressed file**, every bit of it. Hovering a token lights up the bits
+   the encoder wrote because of it. Predictable tokens write none.
+3. **Decoded text**, which is what the decoder really produced from those bits
+   alone, with a check that it matches the original byte for byte.
+
+Press play to watch the text turn into bits and the bits turn back into text.
+"Hide correct guesses" prints a dash wherever the model's first guess was
+right, the way Shannon's paper did: what stays readable is what had to be
+stored.
 
 ## Results
 

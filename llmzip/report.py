@@ -1,4 +1,4 @@
-"""Build the HTML report: the input text, the output bits, and how they relate."""
+"""Build the HTML report: original text, compressed bits, decoded text."""
 
 import bz2
 import gzip
@@ -11,15 +11,21 @@ from .model import LanguageModel
 
 
 def build_report(
-    text: str, data: bytes, steps: list[Step], model: LanguageModel, round_trip: bool
+    text: str, data: bytes, steps: list[Step], decoded: str, model: LanguageModel
 ) -> str:
-    """Return a self-contained HTML page (no server, no external assets)."""
+    """Return a self-contained HTML page (no server, no external assets).
+
+    `decoded` is what the decoder actually produced from `data`. The page
+    shows it next to the original instead of taking the round trip on trust.
+    """
     raw = text.encode("utf-8")
     pieces = [*model.split(text), ""]  # the last step is the end-of-text marker
     report = {
         "model": model.name,
-        "roundTrip": round_trip,
+        "lossless": decoded == text,
         "characters": len(text),
+        "decoded": model.split(decoded),
+        "decodedBytes": len(decoded.encode("utf-8")),
         "sizes": [
             {"name": "Original", "bytes": len(raw)},
             {"name": "gzip", "bytes": len(gzip.compress(raw, 9))},

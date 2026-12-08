@@ -21,25 +21,63 @@
     margin: 0; padding: 40px 16px 64px; background: var(--page); color: var(--ink);
     font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   }
-  main { max-width: 1120px; margin: 0 auto; display: grid; gap: 16px; }
-  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  main { max-width: 1320px; margin: 0 auto; display: grid; gap: 16px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.01em; }
   h2 { font-size: 15px; margin: 0; }
   p { margin: 0; }
+  header p { max-width: 760px; }
   .muted { color: var(--ink-2); }
   .card { background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px; padding: 20px; min-width: 0; }
-  .card > .muted { font-size: 13px; margin: 2px 0 14px; }
-
-  .verdict { font-size: 13px; font-weight: 600; margin-top: 10px; }
-  .verdict.ok { color: var(--good); }
-  .verdict.failed { color: var(--bad); }
+  .card > .muted { font-size: 13px; margin: 4px 0 14px; }
+  .size { font-weight: 400; color: var(--ink-2); }
+  #verdict { display: block; margin-top: 4px; }
+  .ok { color: var(--good); }
+  .failed { color: var(--bad); }
 
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
   .tile b { display: block; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
   .tile span { font-size: 13px; color: var(--ink-2); }
 
-  .columns { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; align-items: start; }
+  /* The play bar stays in view while the three stages scroll underneath. */
+  .controls { position: sticky; top: 8px; z-index: 5; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; font-size: 13px; padding: 12px 20px; }
+  .controls input[type=range] { flex: 1 1 200px; accent-color: rgb(var(--accent)); }
+  button {
+    font: inherit; font-size: 13px; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--neutral); border-radius: 8px; padding: 5px 12px; cursor: pointer;
+  }
+  button[aria-pressed=true], #play { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+
+  /* Text in, bits in the middle, text out. */
+  .pipeline { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 0.6fr) auto minmax(0, 1fr); gap: 12px; align-items: start; }
+  .step { margin-top: 96px; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-2); }
+  .step::after { content: "→"; display: block; font-size: 24px; font-weight: 400; line-height: 1; }
+  .step.active { color: rgb(var(--accent)); }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 820px) { .columns, .pair { grid-template-columns: 1fr; } }
+  @media (max-width: 980px) {
+    .pipeline, .pair { grid-template-columns: 1fr; }
+    .step { margin: 0; }
+    .step::after { content: "↓"; }
+  }
+
+  .switch { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); margin-bottom: 14px; }
+  .legend i { width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(to right, transparent, rgb(var(--accent) / 0.8)); border: 1px solid var(--hairline); }
+
+  /* One span per token. In the original, the shade is the model's surprise. */
+  .text { font-size: 15px; line-height: 1.95; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .token { padding: 3px 0; border-radius: 3px; background: rgb(var(--accent) / calc(var(--heat, 0) * 0.8)); cursor: default; }
+  .token.hot { outline: 2px solid var(--ink); }
+  .token.given { color: var(--ink-2); }
+  #original .token.waiting { opacity: 0.3; }
+  #decoded .token.waiting { opacity: 0; pointer-events: none; }
+
+  /* One square per bit of the compressed file. */
+  #bits { display: grid; grid-template-columns: repeat(auto-fill, 8px); gap: 2px; }
+  #bits i { height: 8px; border-radius: 2px; background: var(--hairline); }
+  #bits i.one { background: var(--ink); }
+  #bits i.hot { background: rgb(var(--accent) / 0.4); }
+  #bits i.hot.one { background: rgb(var(--accent)); }
+  #bits i.waiting { opacity: 0.08; }
 
   /* Bar rows: one label, one bar, one value. */
   .bars { display: grid; grid-template-columns: max-content 1fr max-content; gap: 8px 12px; align-items: center; font-size: 13px; }
@@ -48,42 +86,16 @@
   .bars .bar.accent { background: rgb(var(--accent)); }
   .bars .value { font-variant-numeric: tabular-nums; color: var(--ink-2); }
 
-  /* The replay bar and the colour-mode switch. */
-  .controls { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; font-size: 13px; }
-  .controls input[type=range] { flex: 1 1 200px; accent-color: rgb(var(--accent)); }
-  button {
-    font: inherit; font-size: 13px; color: var(--ink); background: var(--surface);
-    border: 1px solid var(--neutral); border-radius: 8px; padding: 5px 12px; cursor: pointer;
-  }
-  button[aria-pressed=true] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
-  .switch { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); margin-bottom: 14px; }
-  .legend i { width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(to right, transparent, rgb(var(--accent) / 0.8)); border: 1px solid var(--hairline); }
-
-  /* Input: one span per token, shaded by how much it surprised the model. */
-  #text { font-size: 15px; line-height: 1.95; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .token { padding: 3px 0; border-radius: 3px; background: rgb(var(--accent) / calc(var(--heat) * 0.8)); cursor: default; }
-  .token.hot { outline: 2px solid var(--ink); }
-  .token.given { color: var(--ink-2); }
-  .token.unseen { opacity: 0.1; }
-
-  /* Output: one square per bit of the compressed file. */
-  #bits { display: grid; grid-template-columns: repeat(auto-fill, 8px); gap: 2px; }
-  #bits i { height: 8px; border-radius: 2px; background: var(--hairline); }
-  #bits i.one { background: var(--ink); }
-  #bits i.hot { background: rgb(var(--accent) / 0.4); }
-  #bits i.hot.one { background: rgb(var(--accent)); }
-  #bits i.unseen { opacity: 0.25; }
-
   #tip {
-    position: fixed; z-index: 10; pointer-events: none; display: none; width: 270px;
+    position: fixed; z-index: 10; pointer-events: none; display: none; width: 280px;
     background: var(--surface); border: 1px solid var(--neutral); border-radius: 10px; padding: 12px;
     font-size: 12px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
   }
   #tip h3 { font-size: 14px; margin: 0 0 2px; overflow-wrap: anywhere; }
-  #tip .bars { font-size: 12px; margin: 8px 0; gap: 4px 8px; grid-template-columns: minmax(0, max-content) 1fr max-content; }
+  #tip .bars { font-size: 12px; margin: 4px 0 8px; gap: 4px 8px; grid-template-columns: minmax(0, max-content) 1fr max-content; }
   #tip .bars .track { height: 8px; }
   #tip .bars span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #tip p { margin-top: 6px; }
   footer { font-size: 13px; color: var(--ink-2); padding: 4px 4px 0; }
 </style>
 </head>
@@ -91,48 +103,59 @@
 <main>
   <header>
     <h1>Compressing text with a language model</h1>
-    <p class="muted"><span id="model"></span> guesses each token before seeing it. The file only stores how wrong the guesses were.</p>
-    <p class="verdict" id="verdict"></p>
+    <p class="muted">Text goes in, a tiny file comes out, and the exact same text comes back.
+      The trick: <span id="model"></span> guesses each piece of the text before seeing it,
+      so the file only has to store how wrong the guesses were.</p>
   </header>
 
   <section class="card tiles" id="tiles"></section>
 
-  <section class="card">
-    <div class="controls">
-      <button id="play">▶ Replay decompression</button>
-      <input id="scrub" type="range" min="0" value="0" aria-label="Tokens decoded">
-      <span class="muted" id="progress"></span>
-    </div>
+  <section class="card controls">
+    <button id="play"></button>
+    <input id="scrub" type="range" min="0" value="0" aria-label="Position in the encode and decode run">
+    <span class="muted" id="status"></span>
   </section>
 
-  <div class="columns">
+  <div class="pipeline">
     <section class="card">
-      <h2>Input: the text, token by token</h2>
-      <p class="muted">Hover a token to see what the model expected there, and which bits it cost.</p>
+      <h2>1. Original text <span class="size" id="original-size"></span></h2>
+      <p class="muted">The model reads this one token (word-piece) at a time. Blue marks the tokens it
+        did not expect: the darker, the more bits they cost. Hover any token to see what it expected instead.</p>
       <div class="switch" id="modes">
-        <button data-mode="surprise" aria-pressed="true">Surprise (bits)</button>
-        <button data-mode="rank">Number of guesses</button>
-        <button data-mode="reduced">Shannon's reduced text</button>
+        <button data-mode="surprise" aria-pressed="true">Colour by surprise</button>
+        <button data-mode="rank">Colour by number of guesses</button>
+        <button data-mode="reduced">Hide correct guesses</button>
       </div>
       <div class="legend"><span id="legend-low"></span><i></i><span id="legend-high"></span></div>
-      <div id="text"></div>
+      <div class="text" id="original"></div>
     </section>
 
+    <div class="step" id="encode-step">ENCODE</div>
+
     <section class="card">
-      <h2>Output: the compressed file, bit by bit</h2>
+      <h2>2. Compressed file <span class="size" id="compressed-size"></span></h2>
       <p class="muted" id="bits-note"></p>
       <div id="bits"></div>
+    </section>
+
+    <div class="step" id="decode-step">DECODE</div>
+
+    <section class="card">
+      <h2>3. Decoded text <span class="size" id="decoded-size"></span></h2>
+      <p class="muted">Rebuilt from the compressed file alone. The same model makes the same guesses,
+        and the bits tell it which guess was right. <b id="verdict"></b></p>
+      <div class="text" id="decoded"></div>
     </section>
   </div>
 
   <div class="pair">
     <section class="card">
-      <h2>Size compared with ordinary compressors</h2>
-      <p class="muted">Bytes needed to store this text.</p>
+      <h2>How small is it?</h2>
+      <p class="muted">Bytes needed to store this text, next to ordinary compressors.</p>
       <div class="bars" id="sizes"></div>
     </section>
     <section class="card">
-      <h2>Shannon's guessing game</h2>
+      <h2>How good were the guesses?</h2>
       <p class="muted" id="ranks-note"></p>
       <div class="bars" id="ranks"></div>
     </section>
@@ -140,7 +163,7 @@
 
   <footer>
     <p id="accounting"></p>
-    <p>The catch: decompression needs the very same model making the very same predictions.
+    <p>The catch: the decoder needs the very same model making the very same guesses.
        The model is the dictionary, and it is far bigger than anything it compresses here.</p>
   </footer>
 </main>
@@ -149,8 +172,7 @@
 <script type="application/json" id="data">__DATA__</script>
 <script>
 const report = JSON.parse(document.getElementById("data").textContent);
-const tokens = report.tokens;
-const last = tokens.length - 1;              // the final token is the end-of-text marker
+const tokens = report.tokens;                // the last one is the end-of-text marker
 const MAX_BITS = 16;                         // surprise at which the colour scale tops out
 const MAX_SHOWN_BITS = 16384;
 
@@ -165,31 +187,33 @@ const escapeHtml = (text) => text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<":
 tokens.forEach((token, i) => {
   token.start = i ? tokens[i - 1].end : 0;
   token.end = token.bitsWritten;
+  token.label = i === tokens.length - 1 ? "end of text" : visible(token.text);
 });
 
 /* ---------- headline numbers ---------- */
 
-const original = report.sizes[0].bytes;
-const compressed = report.sizes.at(-1).bytes;
+const originalBytes = report.sizes[0].bytes;
+const compressedBytes = report.sizes.at(-1).bytes;
 const idealBits = tokens.reduce((sum, token) => sum + surprise(token), 0);
 
 $("model").textContent = report.model;
-$("verdict").textContent = report.roundTrip
-  ? "✓ Round trip verified: decompressing gives back the exact original text."
-  : "✗ Round trip FAILED: the decompressed text differs from the original.";
-$("verdict").className = "verdict " + (report.roundTrip ? "ok" : "failed");
+$("original-size").textContent = `· ${number(originalBytes)} bytes`;
+$("compressed-size").textContent = `· ${number(compressedBytes)} bytes`;
+$("decoded-size").textContent = `· ${number(report.decodedBytes)} bytes`;
+$("verdict").textContent = report.lossless ? "✓ Identical to the original, byte for byte." : "✗ This does NOT match the original.";
+$("verdict").className = report.lossless ? "ok" : "failed";
 
 $("tiles").innerHTML = [
-  [number(original), "bytes of original text"],
-  [number(compressed), "bytes after compression"],
-  [number(original / compressed, 1) + "×", "smaller"],
-  [number((8 * compressed) / report.characters, 2), "bits per character (plain text uses 8)"],
-].map(([value, label]) => `<div class="tile"><b>${value}</b><span>${label}</span></div>`).join("");
+  [number(originalBytes), "bytes of original text"],
+  [number(compressedBytes), "bytes in the compressed file"],
+  [number(originalBytes / compressedBytes, 1) + "×", "smaller"],
+  report.lossless ? ["Lossless", "the decoded text is identical", "ok"] : ["Broken", "the decoded text differs", "failed"],
+].map(([value, label, tone = ""]) => `<div class="tile"><b class="${tone}">${value}</b><span>${label}</span></div>`).join("");
 
 $("accounting").textContent =
-  `Shannon's limit for these predictions is Σ −log₂ p = ${number(idealBits, 1)} bits. ` +
-  `The arithmetic coder wrote ${number(8 * compressed)} bits, ` +
-  `${number(8 * compressed - idealBits, 1)} more than the limit (flushing and byte padding).`;
+  `For the curious: Shannon's limit for these guesses is Σ −log₂ p = ${number(idealBits, 1)} bits, ` +
+  `and the file is ${number(8 * compressedBytes)} bits, only ${number(8 * compressedBytes - idealBits, 1)} more. ` +
+  `That is ${number((8 * compressedBytes) / report.characters, 2)} bits per character, where plain text uses 8.`;
 
 /* ---------- bar charts ---------- */
 
@@ -202,8 +226,8 @@ function barRows(rows, widest) {
 
 $("sizes").innerHTML = barRows(report.sizes.map(({ name, bytes }, i) => ({
   label: name, value: bytes, accent: i === report.sizes.length - 1,
-  text: `${number(bytes)} B · ${number((100 * bytes) / original, 1)}%`,
-})), original);
+  text: `${number(bytes)} B · ${number((100 * bytes) / originalBytes, 1)}%`,
+})), originalBytes);
 
 const buckets = [["1st guess", 1], ["2nd guess", 2], ["3rd guess", 3], ["4th to 10th", 10], ["11th to 100th", 100], ["beyond 100th", Infinity]];
 const counts = buckets.map(() => 0);
@@ -212,42 +236,49 @@ $("ranks").innerHTML = barRows(buckets.map(([label], i) => ({
   label, value: counts[i], accent: i === 0, text: `${number(counts[i])} · ${percent(counts[i] / tokens.length)}`,
 })), Math.max(...counts));
 $("ranks-note").textContent =
-  `How many guesses the model needed per token. Its first guess was right ${percent(counts[0] / tokens.length)} of the time.`;
+  `The model's first guess was right for ${percent(counts[0] / tokens.length)} of the tokens, and those cost almost nothing. ` +
+  `This is Shannon's 1951 guessing game, played by a machine.`;
 
-/* ---------- input tokens and output bits ---------- */
+/* ---------- the three stages ---------- */
 
-const tokenEls = tokens.map((token, i) => {
-  const el = document.createElement("span");
-  el.className = "token";
-  el.dataset.token = i;
-  return $("text").appendChild(el);
-});
+function addTokens(panel, texts) {
+  return texts.map((text, i) => {
+    const el = document.createElement("span");
+    el.className = "token";
+    el.dataset.token = i;
+    el.textContent = text;
+    return panel.appendChild(el);
+  });
+}
+const originalEls = addTokens($("original"), tokens.map(() => ""));   // text is filled in by paint()
+const decodedEls = addTokens($("decoded"), report.decoded.map((text) => text || "·"));
 
-const shownBits = report.bits.slice(0, MAX_SHOWN_BITS);
-const bitEls = [...shownBits].map((bit, i) => {
+const totalBits = report.bits.length;
+const bitEls = [...report.bits.slice(0, MAX_SHOWN_BITS)].map((bit, i) => {
   const el = document.createElement("i");
   if (bit === "1") el.className = "one";
   el.dataset.bit = i;
   return $("bits").appendChild(el);
 });
 $("bits-note").textContent =
-  `${number(report.bits.length)} bits, solid squares are 1s. Hover a bit to see which token put it there.` +
-  (report.bits.length > MAX_SHOWN_BITS ? ` Showing the first ${number(MAX_SHOWN_BITS)}.` : "");
+  `This is everything that gets saved: ${number(totalBits)} bits (solid squares are 1s). ` +
+  `Hover a token to light up the bits it produced.` +
+  (totalBits > MAX_SHOWN_BITS ? ` Showing the first ${number(MAX_SHOWN_BITS)}.` : "");
 
 let mode = "surprise";
 function paint() {
   tokens.forEach((token, i) => {
-    const el = tokenEls[i];
+    const el = originalEls[i];
     const guessed = mode === "reduced" && token.rank === 1;
     const heat = mode === "rank" ? Math.log2(token.rank) / Math.log2(1000) : surprise(token) / MAX_BITS;
     // Shannon printed a dash wherever the first guess was right: nothing needed storing.
-    const text = i === last ? "■" : token.text || "·";
+    const text = i === tokens.length - 1 ? "■" : token.text || "·";
     el.textContent = guessed ? text.replace(/\S/g, "–") : text;
     el.classList.toggle("given", guessed);
     el.style.setProperty("--heat", guessed ? 0 : Math.min(1, heat));
   });
-  $("legend-low").textContent = mode === "rank" ? "first guess" : "0 bits";
-  $("legend-high").textContent = mode === "rank" ? "1000+ guesses" : `${MAX_BITS}+ bits`;
+  $("legend-low").textContent = mode === "rank" ? "first guess" : "0 bits (expected)";
+  $("legend-high").textContent = mode === "rank" ? "1000+ guesses" : `${MAX_BITS}+ bits (a shock)`;
 }
 $("modes").addEventListener("click", (event) => {
   if (!event.target.dataset.mode) return;
@@ -257,40 +288,31 @@ $("modes").addEventListener("click", (event) => {
 });
 paint();
 
-/* ---------- hover: link a token to its bits ---------- */
+/* ---------- linking a token to its bits ---------- */
 
-function describe(i) {
-  const token = tokens[i];
-  const name = i === last ? "end of text" : `“${visible(token.text)}”`;
+let hot = [];
+function mark(i) {
+  hot.forEach((el) => el.classList.remove("hot"));
+  hot = i === null ? [] : [originalEls[i], decodedEls[i], ...bitEls.slice(tokens[i].start, tokens[i].end)].filter(Boolean);
+  hot.forEach((el) => el.classList.add("hot"));
+}
+
+function describe(token) {
   const guesses = token.guesses.map(([text, p], n) => ({
     label: (n + 1 === token.rank ? "✓ " : "") + visible(text), value: p, text: percent(p), accent: n + 1 === token.rank,
   }));
   if (token.rank > guesses.length) {
-    guesses.push({ label: `✓ ${i === last ? "end of text" : visible(token.text)}`, value: token.p, text: percent(token.p), accent: true });
+    guesses.push({ label: "✓ " + token.label, value: token.p, text: percent(token.p), accent: true });
   }
   const written = token.end - token.start;
   return `
-    <h3>${escapeHtml(name)}</h3>
-    <div class="muted">guess #${number(token.rank)} · probability ${percent(token.p)} · ${number(surprise(token), 2)} bits of surprise</div>
+    <h3>${escapeHtml(token.label)}</h3>
+    <p class="muted">What the model expected here:</p>
     <div class="bars">${barRows(guesses, 1)}</div>
-    <div class="muted">${written
-      ? `Made the encoder write ${written} bit${written > 1 ? "s" : ""} (${token.start + 1}–${token.end}).`
-      : "Too predictable to push out a whole bit by itself."}</div>`;
-}
-
-let hot = [];
-function highlight(i, event) {
-  hot.forEach((el) => el.classList.remove("hot"));
-  hot = i === null ? [] : [tokenEls[i], ...bitEls.slice(tokens[i].start, tokens[i].end)];
-  hot.forEach((el) => el.classList.add("hot"));
-
-  const tip = $("tip");
-  tip.style.display = i === null ? "none" : "block";
-  if (i === null) return;
-  tip.innerHTML = describe(i);
-  const { width, height } = tip.getBoundingClientRect();
-  tip.style.left = Math.max(8, Math.min(event.clientX + 16, innerWidth - width - 8)) + "px";
-  tip.style.top = Math.max(8, Math.min(event.clientY + 20, innerHeight - height - 8)) + "px";
+    <p>The real token was its guess #${number(token.rank)}, so it cost ${number(surprise(token), 1)} bits.</p>
+    <p class="muted">${written
+      ? `It pushed ${written} bit${written > 1 ? "s" : ""} into the file (${token.start + 1} to ${token.end}).`
+      : "Too predictable to push a whole bit into the file by itself."}</p>`;
 }
 
 function tokenUnder(target) {
@@ -299,22 +321,47 @@ function tokenUnder(target) {
   const owner = tokens.findIndex((token) => +target.dataset.bit < token.end);
   return owner === -1 ? null : owner;   // the last few bits are the final flush
 }
-for (const panel of [$("text"), $("bits")]) {
-  panel.addEventListener("mousemove", (event) => highlight(tokenUnder(event.target), event));
-  panel.addEventListener("mouseleave", () => highlight(null));
+
+let cursor = null;   // the token the replay is currently on
+for (const panel of [$("original"), $("bits"), $("decoded")]) {
+  panel.addEventListener("mousemove", (event) => {
+    const i = tokenUnder(event.target);
+    const tip = $("tip");
+    mark(i);
+    tip.style.display = i === null ? "none" : "block";
+    if (i === null) return;
+    tip.innerHTML = describe(tokens[i]);
+    const { width, height } = tip.getBoundingClientRect();
+    tip.style.left = Math.max(8, Math.min(event.clientX + 16, innerWidth - width - 8)) + "px";
+    tip.style.top = Math.max(8, Math.min(event.clientY + 20, innerHeight - height - 8)) + "px";
+  });
+  panel.addEventListener("mouseleave", () => { mark(cursor); $("tip").style.display = "none"; });
 }
 
-/* ---------- replay: read bits, watch the text come back ---------- */
+/* ---------- replay: encode every token, then decode every token ---------- */
 
+const N = tokens.length;
 const scrub = $("scrub");
-scrub.max = tokens.length;
-scrub.value = tokens.length;
+scrub.max = 2 * N;
 
-function show(decoded) {
-  const bitsUsed = decoded === tokens.length ? report.bits.length : decoded ? tokens[decoded - 1].end : 0;
-  tokenEls.forEach((el, i) => el.classList.toggle("unseen", i >= decoded));
-  bitEls.forEach((el, i) => el.classList.toggle("unseen", i >= bitsUsed));
-  $("progress").textContent = `${number(decoded)} of ${number(tokens.length)} tokens decoded from ${number(bitsUsed)} bits`;
+function show(step) {
+  const encoded = Math.min(step, N);        // tokens the encoder has turned into bits
+  const decoded = Math.max(0, step - N);    // tokens the decoder has rebuilt from bits
+  const written = encoded === N ? totalBits : encoded ? tokens[encoded - 1].end : 0;
+
+  originalEls.forEach((el, i) => el.classList.toggle("waiting", i >= encoded));
+  bitEls.forEach((el, i) => el.classList.toggle("waiting", i >= written));
+  decodedEls.forEach((el, i) => el.classList.toggle("waiting", i >= decoded));
+  $("encode-step").classList.toggle("active", step > 0 && step <= N);
+  $("decode-step").classList.toggle("active", step > N && step < 2 * N);
+
+  cursor = step === 0 || step === 2 * N ? null : (decoded || encoded) - 1;
+  mark(cursor);
+  scrub.value = step;
+  $("status").textContent =
+    step === 2 * N ? `Done: ${number(originalBytes)} bytes → ${number(compressedBytes)} bytes → ${number(report.decodedBytes)} bytes`
+    : decoded ? `Decoding: ${number(decoded)} of ${number(N)} tokens rebuilt from ${number(tokens[decoded - 1].end)} bits`
+    : `Encoding: ${number(encoded)} of ${number(N)} tokens → ${number(written)} bits written`;
 }
 scrub.addEventListener("input", () => { stop(); show(+scrub.value); });
 
@@ -322,20 +369,20 @@ let timer = null;
 function stop() {
   clearInterval(timer);
   timer = null;
-  $("play").textContent = "▶ Replay decompression";
+  $("play").textContent = "▶ Watch it encode and decode";
 }
 $("play").addEventListener("click", () => {
   if (timer) return stop();
-  if (+scrub.value === tokens.length) scrub.value = 0;
+  if (+scrub.value === 2 * N) show(0);
   $("play").textContent = "❚❚ Pause";
-  const perTick = Math.max(1, Math.round(tokens.length / 400));
+  const perTick = Math.max(1, Math.round(N / 250));
   timer = setInterval(() => {
-    scrub.value = Math.min(tokens.length, +scrub.value + perTick);
-    show(+scrub.value);
-    if (+scrub.value === tokens.length) stop();
-  }, 30);
+    show(Math.min(2 * N, +scrub.value + perTick));
+    if (+scrub.value === 2 * N) stop();
+  }, 20);
 });
-show(tokens.length);
+stop();
+show(2 * N);
 </script>
 </body>
 </html>
