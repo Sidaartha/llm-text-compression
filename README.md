@@ -7,10 +7,10 @@ coder stores only how wrong the guesses were. The opening of *Alice in
 Wonderland* goes from 1,329 bytes to 115, about six times smaller than gzip
 manages, and decompresses back to the exact same bytes.
 
-**[▶ Open the live demo](https://htmlpreview.github.io/?https://github.com/Sidaartha/llm-text-compression/blob/main/docs/index.html)** and
+**[▶ Open the live demo](https://sidaartha.github.io/llm-text-compression/)** and
 press play to watch the text turn into bits and back.
 
-[![The report, paused halfway through decoding: original text, compressed bits, decoded text](docs/report.png)](https://htmlpreview.github.io/?https://github.com/Sidaartha/llm-text-compression/blob/main/docs/index.html)
+[![The report, paused halfway through decoding: original text, compressed bits, decoded text](docs/report.png)](https://sidaartha.github.io/llm-text-compression/)
 
 ## The idea
 
