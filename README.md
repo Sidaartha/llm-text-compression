@@ -7,7 +7,10 @@ coder stores only how wrong the guesses were. The opening of *Alice in
 Wonderland* goes from 1,329 bytes to 115, about six times smaller than gzip
 manages, and decompresses back to the exact same bytes.
 
-![The report, paused halfway through decoding: original text, compressed bits, decoded text](docs/report.png)
+**[▶ Open the live demo](https://sidaartha.github.io/llm-text-compression/)** and
+press play to watch the text turn into bits and back.
+
+[![The report, paused halfway through decoding: original text, compressed bits, decoded text](docs/report.png)](https://sidaartha.github.io/llm-text-compression/)
 
 ## The idea
 
@@ -91,6 +94,7 @@ The gap between them is how much it helps to have seen the text before.
 | [`llmzip/model.py`](llmzip/model.py) | Wraps Qwen as "feed one token, get the next-token distribution". |
 | [`llmzip/codec.py`](llmzip/codec.py) | `compress` and `decompress`: two short loops that mirror each other. |
 | [`llmzip/report.py`](llmzip/report.py), [`report.html`](llmzip/report.html) | The visualisation, as one self-contained HTML page. |
+| [`docs/index.html`](docs/index.html) | The report for `samples/alice.txt`, served as the live demo. |
 
 The compressed file has no header. The end of the text is marked by encoding
 the model's own `<|endoftext|>` token, so every bit in the file is a bit of
